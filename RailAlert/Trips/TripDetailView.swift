@@ -264,6 +264,16 @@ private struct PunctualityCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
+                // Résumé en une phrase, puis le jour le plus risqué s'il y en a un.
+                Text(stats.problems == 0
+                     ? t("Ton train a été à l'heure %ld fois sur %ld.", stats.onTime, stats.observed)
+                     : t("Ton train a eu un retard ou une suppression %ld fois sur %ld.", stats.problems, stats.observed))
+                    .font(.subheadline)
+                if let day = stats.riskiestDay, let rate = day.onTimeRate {
+                    Text(t("Jour le plus risqué : %@ (%ld %% à l'heure).", Self.dayName(day.weekday), Int((rate * 100).rounded())))
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.yellow)
+                }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(Int((stats.onTimeRate * 100).rounded())) %")
                         .font(.system(.largeTitle, design: .rounded).weight(.bold))
@@ -292,6 +302,7 @@ private struct PunctualityCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                weekdayRow(stats)
                 Text(t("Basé sur %ld vérification(s) faite(s) par l'app. Retard compté à partir de %ld min.", stats.observed, trip.delayThreshold))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -300,6 +311,61 @@ private struct PunctualityCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Par jour de la semaine
+
+    private static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLanguage.current.locale
+        return calendar
+    }
+
+    /// "mardi", "Dienstag"... (index 0 = dimanche dans `Calendar`).
+    private static func dayName(_ weekday: Int) -> String { calendar.standaloneWeekdaySymbols[weekday - 1] }
+
+    private static func dayLetter(_ weekday: Int) -> String { calendar.veryShortStandaloneWeekdaySymbols[weekday - 1] }
+
+    /// Une colonne par jour du trajet, du lundi au dimanche.
+    @ViewBuilder
+    private func weekdayRow(_ stats: PunctualityStats) -> some View {
+        let byDay = Dictionary(uniqueKeysWithValues: stats.byWeekday.map { ($0.weekday, $0) })
+        let days = [2, 3, 4, 5, 6, 7, 1].filter { trip.weekdays.contains($0) || byDay[$0] != nil }
+        if !days.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(t("Par jour de la semaine")).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    ForEach(days, id: \.self) { weekday in
+                        weekdayColumn(weekday, byDay[weekday])
+                    }
+                }
+                if !stats.byWeekday.contains(where: \.hasEnoughData) {
+                    Text(t("Il faut au moins 3 vérifications par jour pour afficher un pourcentage."))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func weekdayColumn(_ weekday: Int, _ stats: WeekdayStats?) -> some View {
+        let rate = stats?.onTimeRate
+        let color: Color = rate.map { $0 >= 0.9 ? Theme.green : ($0 >= 0.7 ? Theme.yellow : Theme.red) } ?? .secondary
+        let name = Self.dayName(weekday)
+        return VStack(spacing: 4) {
+            Text(Self.dayLetter(weekday)).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Text(rate.map { "\(Int(($0 * 100).rounded())) %" } ?? "–")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(color)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(rate.map { t("%@ : %ld %% à l'heure", name, Int(($0 * 100).rounded())) }
+                            ?? t("%@ : pas assez de données", name))
     }
 
     private func bar(_ color: Color, _ value: Double, _ stats: PunctualityStats, _ width: CGFloat) -> some View {
