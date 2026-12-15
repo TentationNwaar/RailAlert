@@ -129,6 +129,23 @@ struct TripDetailView: View {
                     }
                 }
 
+                if let report, let previous = report.previous, !previous.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(t("Départs plus tôt")).font(.headline)
+                        ForEach(previous) { connection in
+                            Button { selectedConnection = connection } label: {
+                                ConnectionRow(connection: connection, threshold: trip.delayThreshold)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(t("Affiche le trajet complet de ce départ"))
+                            if connection.id != previous.last?.id { Divider() }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cardStyle()
+                }
+
                 if let report, !report.upcoming.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(t("Prochains départs")).font(.headline)
@@ -362,10 +379,7 @@ private struct ServiceMessageRow: View {
             }
             if !message.details.isEmpty {
                 if expanded {
-                    Text(message.details)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ReadableDetailsView(text: message.details, font: .caption, textColor: .secondary)
                 }
                 Button(expanded ? t("Moins de détails") : t("Plus de détails")) {
                     withAnimation(Motion.adaptive(.easeInOut(duration: 0.2))) { expanded.toggle() }

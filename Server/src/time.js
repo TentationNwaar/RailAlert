@@ -66,6 +66,23 @@ export function nextOccurrence(trip, after) {
   return null;
 }
 
+/**
+ * Toutes les combien de minutes redemander l'horaire d'un trajet : chaque minute près du départ,
+ * moins souvent le reste du temps. Le service d'horaires gratuit est limité à 50 demandes
+ * par minute et 20 000 par jour.
+ */
+export function refreshMinutes(trip, now) {
+  if (trip.usualHour == null) return 5;
+  const next = nextOccurrence(trip, new Date(now.getTime() - 30 * 60000));
+  if (next == null) return 60;
+  const left = (next.getTime() - now.getTime()) / 60000; // minutes avant le départ
+  if (left > 120) return 60;
+  if (left > 60) return 10;
+  if (left > 20) return 3;
+  if (left >= -5) return 1;
+  return 5;
+}
+
 /** Le trajet est-il d'actualité ? (de 2 h avant à 30 min après l'heure habituelle ; toujours sans heure). */
 export function isInMonitoringWindow(trip, now) {
   if (trip.usualHour == null) return true;

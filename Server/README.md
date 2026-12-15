@@ -12,7 +12,7 @@ Aucune dépendance npm : Node.js 22 suffit.
 ## Tester sur ton Mac (sans compte Apple)
 
 1. Installe Node.js 22 (https://nodejs.org).
-2. Dans le Terminal, va dans ce dossier : `cd "…/RedAlert/Server"`.
+2. Dans le Terminal, va dans ce dossier : `cd "…/RailAlert/Server"`.
 3. Lance les tests : `npm test` (6 tests doivent passer).
 4. Lance le serveur en mode essai (rien n'est envoyé à Apple, les notifications s'affichent dans le Terminal) :
    ```
@@ -29,7 +29,7 @@ Aucune dépendance npm : Node.js 22 suffit.
 4. Note ton **Team ID** (dans **Membership**).
 
 ### 2. Activer les notifications push dans l'app (Xcode)
-1. Cible **RedAlert** → **Signing & Capabilities** → **+ Capability** → **Push Notifications**.
+1. Cible **RailAlert** → **Signing & Capabilities** → **+ Capability** → **Push Notifications**.
 2. Dans `Shared/Secrets.swift`, remplis `serverURL` (adresse https du serveur) et `serverAppKey` (même valeur que `APP_KEY`).
 
 ### 3. Héberger le serveur

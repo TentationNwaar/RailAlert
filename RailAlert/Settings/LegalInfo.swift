@@ -23,5 +23,5 @@ enum LegalInfo {
     static let lastUpdated = "30 septembre 2026"
 
     /// Adresse web de la politique publiée (exigée par Apple pour l'App Store). Optionnel dans l'app.
-    static let privacyPolicyURL = "https://tentationnwaar.github.io/redalert-site/privacy.html"
+    static let privacyPolicyURL = "https://tentationnwaar.github.io/railalert-site/privacy.html"
 }

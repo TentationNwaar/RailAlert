@@ -35,6 +35,20 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
+		<!-- Position précise : seulement si l'utilisateur touche « Utiliser ma position actuelle » ; envoyée une fois
+		     à transport.opendata.ch pour trouver les gares proches, jamais enregistrée par l'app. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 	</array>
 	<!-- API "sensibles" utilisées : UserDefaults (réglages de l'app, et App Group partagé avec le widget). -->
 	<key>NSPrivacyAccessedAPITypes</key>

@@ -1,0 +1,2 @@
+/* Texte de la demande d'accès à la position. */
+"NSLocationWhenInUseUsageDescription" = "Rail Alert verwendet deinen Standort nur einmalig, um dir beim Eingeben einer Strecke Bahnhöfe und Haltestellen in der Nähe vorzuschlagen. Er wird weder gespeichert noch verfolgt.";

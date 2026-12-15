@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
 
 process.env.DATA_DIR = './test-data';
-const { zurichDate, zurichParts, nextOccurrence, isInMonitoringWindow, hhmm } = await import('../src/time.js');
+const { zurichDate, zurichParts, nextOccurrence, isInMonitoringWindow, refreshMinutes, hhmm } = await import('../src/time.js');
 const { parseXML } = await import('../src/xml.js');
 const { parseConnection } = await import('../src/ojp.js');
 const { matchTrip, shortNumber } = await import('../src/matcher.js');
@@ -26,6 +26,40 @@ test('prochaine occurrence d\'un trajet en semaine', () => {
   assert.equal(next.toISOString(), zurichDate(2026, 10, 5, 7, 23).toISOString());
   assert.equal(isInMonitoringWindow(trip, zurichDate(2026, 10, 5, 6, 0)), true);
   assert.equal(isInMonitoringWindow(trip, zurichDate(2026, 10, 5, 4, 0)), false);
+});
+
+test('horaires redemandés plus souvent près du départ', () => {
+  const trip = { usualHour: 7, usualMinute: 23, weekdays: [2, 3, 4, 5, 6] };
+  const at = (hour, minute) => refreshMinutes(trip, zurichDate(2026, 10, 5, hour, minute));
+  assert.equal(at(4, 0), 60);
+  assert.equal(at(6, 0), 10);
+  assert.equal(at(6, 45), 3);
+  assert.equal(at(7, 15), 1);
+  assert.equal(at(7, 40), 5);
+});
+
+test('deux appareils avec le même trajet : une seule demande d\'horaire', async () => {
+  const { config } = await import('../src/config.js');
+  config.dryRun = true;
+  const { upsertDevice, removeDevice } = await import('../src/store.js');
+  const { tick } = await import('../src/monitor.js');
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (url) => {
+    if (!String(url).includes('ojp20')) throw new Error('hors test');
+    calls++;
+    return new Response(readFileSync(new URL('./ojp-trip-sample.xml', import.meta.url), 'utf8'));
+  };
+  const tokens = ['b'.repeat(64), 'c'.repeat(64)];
+  const trip = { id: 't', fromId: '8501300', toId: '8501120', usualHour: 7, usualMinute: 23, weekdays: [2, 3, 4, 5, 6] };
+  tokens.forEach((deviceToken) => upsertDevice({ deviceToken, trips: [trip] }));
+  const now = zurichDate(2026, 10, 5, 7, 10);
+  await tick(now);
+  assert.equal(calls, 1);
+  await tick(new Date(now.getTime() + 10000)); // 10 s plus tard : rien à redemander
+  assert.equal(calls, 1);
+  tokens.forEach(removeDevice);
+  globalThis.fetch = realFetch;
 });
 
 test('lecture d\'une réponse OJP réelle', () => {
@@ -73,4 +107,16 @@ test('jeton APNs signé en ES256 et vérifiable', async () => {
   const ok = crypto.verify('sha256', Buffer.from(`${h}.${c}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'));
   assert.equal(ok, true);
   assert.equal(JSON.parse(Buffer.from(h, 'base64url')).kid, 'ABC123DEFG');
+});
+
+test('train surveillé : préfère un départ de la gare choisie, puis l\'arrivée la plus tôt', async () => {
+  const { pickFocus } = await import('../src/ojp.js');
+  const anchor = zurichDate(2026, 12, 14, 8, 2);
+  const at = (h, m) => zurichDate(2026, 12, 14, h, m);
+  const bus = { id: 'bus', plannedDeparture: at(8, 2), plannedArrival: at(8, 56), startsWithWalk: false };
+  const busSlower = { id: 'slow', plannedDeparture: at(8, 2), plannedArrival: at(9, 20), startsWithWalk: false };
+  const walkFirst = { id: 'walk', plannedDeparture: at(8, 1), plannedArrival: at(8, 40), startsWithWalk: true };
+  assert.equal(pickFocus([busSlower, walkFirst, bus], anchor).id, 'bus');
+  assert.equal(pickFocus([walkFirst], anchor).id, 'walk');
+  assert.equal(pickFocus([{ ...bus, plannedDeparture: at(8, 30) }], anchor), null);
 });

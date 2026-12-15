@@ -2,6 +2,7 @@
 import { parseXML } from './xml.js';
 import { config } from './config.js';
 import { t } from './i18n.js';
+import { shortNumber } from './matcher.js';
 
 const ENDPOINT = 'https://api.opentransportdata.swiss/ojp20';
 
@@ -14,7 +15,7 @@ async function send(body, language = 'fr') {
   <OJPRequest><siri:ServiceRequest>
     <siri:ServiceRequestContext><siri:Language>${escape(language)}</siri:Language></siri:ServiceRequestContext>
     <siri:RequestTimestamp>${iso(new Date())}</siri:RequestTimestamp>
-    <siri:RequestorRef>RedAlert_Server</siri:RequestorRef>
+    <siri:RequestorRef>RailAlert_Server</siri:RequestorRef>
     ${body}
   </siri:ServiceRequest></OJPRequest>
 </OJP>`;
@@ -28,11 +29,31 @@ async function send(body, language = 'fr') {
   return parseXML(await response.text());
 }
 
-export async function connections(fromId, toId, at, count = 6, language = 'fr') {
+/** `viaId` : gare par laquelle l'itinéraire doit passer (trajet habituel plus lent que le plus rapide). */
+export async function connections(fromId, toId, at, count = 6, language = 'fr', viaId = null) {
+  if (viaId) {
+    try {
+      return await tripRequest(fromId, toId, at, count, language, viaId);
+    } catch (error) {
+      // Requête avec gare intermédiaire refusée : on cherche sans, et on garde ce qui passe par cette gare.
+      if (!/^OJP 4(?!01|03|29)\d\d$/.test(error.message)) throw error;
+      const via = shortNumber(viaId);
+      const plain = await tripRequest(fromId, toId, at, count, language, null);
+      return via ? plain.filter((c) => c.stopIds.some((id) => shortNumber(id) === via)) : plain;
+    }
+  }
+  return tripRequest(fromId, toId, at, count, language, null);
+}
+
+async function tripRequest(fromId, toId, at, count, language, viaId) {
+  const via = viaId
+    ? `<Via><ViaPoint><StopPlaceRef>${escape(viaId)}</StopPlaceRef><Name><Text>-</Text></Name></ViaPoint></Via>`
+    : '';
   const root = await send(`<OJPTripRequest>
     <siri:RequestTimestamp>${iso(new Date())}</siri:RequestTimestamp>
     <Origin><PlaceRef><StopPlaceRef>${escape(fromId)}</StopPlaceRef><Name><Text>-</Text></Name></PlaceRef><DepArrTime>${iso(at)}</DepArrTime></Origin>
     <Destination><PlaceRef><StopPlaceRef>${escape(toId)}</StopPlaceRef><Name><Text>-</Text></Name></PlaceRef></Destination>
+    ${via}
     <Params><NumberOfResults>${count}</NumberOfResults><IncludeIntermediateStops>true</IncludeIntermediateStops><UseRealtimeData>explanatory</UseRealtimeData></Params>
   </OJPTripRequest>`, language);
   const sits = situations(root);
@@ -119,6 +140,7 @@ export function parseConnection(tripResult, sits = new Map(), language = 'fr') {
     terminal: service?.path('DestinationText', 'Text')?.text ?? null,
     transfers: Number(trip.child('Transfers')?.text ?? timed.length - 1),
     stopIds,
+    startsWithWalk: startsWithWalk(trip),
     occupancyFirst: occ.first ?? null,
     occupancySecond: occ.second ?? null,
     plannedTrack,
@@ -234,17 +256,30 @@ export function serviceMessages(legs, sits, language = 'fr') {
 }
 
 /** Rapport sur un trajet : train surveillé + trains suivants (même logique que TripChecker dans l'app). */
+/** L'itinéraire commence par une marche vers un autre arrêt (le premier véhicule ne part pas de la gare choisie). */
+const startsWithWalk = (trip) => {
+  const first = trip.child('Leg');
+  return Boolean(first && !first.child('TimedLeg') && (first.child('TransferLeg') || first.child('ContinuousLeg')));
+};
+
+/**
+ * Départ le plus proche de l'heure habituelle (±15 min). À heure égale, on préfère l'itinéraire qui part
+ * de la gare choisie, puis celui qui arrive le plus tôt (même règle que l'app : TripChecker.pickFocus).
+ */
+export function pickFocus(connections, anchor) {
+  const score = (c) => Math.abs(c.plannedDeparture - anchor) + (c.startsWithWalk ? 6 * 60000 : 0);
+  return connections
+    .filter((c) => Math.abs(c.plannedDeparture - anchor) <= 15 * 60000)
+    .sort((a, b) => score(a) - score(b) || a.plannedArrival - b.plannedArrival)[0] ?? null;
+}
+
 export async function tripReport(trip, now, nextOccurrence, language = 'fr') {
   const anchor = nextOccurrence(trip, new Date(now.getTime() - 30 * 60000));
   const queryStart = anchor ? new Date(anchor.getTime() - 10 * 60000) : now;
-  const all = await connections(trip.fromId, trip.toId, queryStart, 6, language);
+  const all = await connections(trip.fromId, trip.toId, queryStart, 6, language, trip.viaId);
   const relevant = all.filter((c) => c.expectedDeparture >= new Date(now.getTime() - 60000));
   let focus = null;
-  if (anchor) {
-    focus = relevant
-      .filter((c) => Math.abs(c.plannedDeparture - anchor) <= 15 * 60000)
-      .sort((a, b) => Math.abs(a.plannedDeparture - anchor) - Math.abs(b.plannedDeparture - anchor))[0] ?? null;
-  }
+  if (anchor) focus = pickFocus(relevant, anchor);
   focus ??= relevant[0] ?? null;
   const upcoming = relevant.filter((c) => c.plannedDeparture >= (focus?.plannedDeparture ?? now));
   return { focus, upcoming, fetchedAt: now };

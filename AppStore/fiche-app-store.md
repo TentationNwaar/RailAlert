@@ -6,20 +6,20 @@ Tout ce qu'il faut pour publier Rail Alert sur l'App Store. Les textes sont prê
 
 1. **Compte Apple Developer** : s'inscrire au programme (99 $ par an) sur developer.apple.com.
 2. **Sécurité des clés** : régénérer les deux clés opentransportdata.swiss (GTFS-SA et OJP), puis mettre les nouvelles dans `Shared/Secrets.swift`. L'ancienne clé GTFS-SA figure dans l'historique Git (commit « ajout du projet »).
-3. **Xcode, cible RedAlert → Signing & Capabilities** :
+3. **Xcode, cible RailAlert → Signing & Capabilities** :
    - choisir l'équipe payante (pas « Personal Team ») ;
    - vérifier **App Groups** (`group.ch.maxweyermann.redalert`) sur les deux cibles ;
    - ajouter **Push Notifications** et **Background Modes → Background fetch**.
 4. **App Store Connect → Business** : accepter le contrat **Paid Applications**, ajouter le compte bancaire et remplir les formulaires fiscaux. Sans cela, les achats ne fonctionnent pas.
 5. **App Store Connect → Mon app → Achats intégrés** : créer les deux produits (voir section 6).
 6. **Politique de confidentialité et page d'assistance** : elles sont prêtes dans le dossier `Site/` (4 langues). Pour les mettre en ligne gratuitement avec GitHub Pages :
-   1. sur github.com, bouton **+** → **New repository**, nom `redalert-site`, visibilité **Public**, puis **Create repository** ;
+   1. sur github.com, bouton **+** → **New repository**, nom `railalert-site`, visibilité **Public**, puis **Create repository** ;
    2. sur la page du dépôt, **Add file → Upload files**, glisse les 4 fichiers du dossier `Site/` (`index.html`, `privacy.html`, `style.css`, `logo.svg`), puis **Commit changes** ;
    3. **Settings → Pages** ; sous « Branch », choisis **main** et **/ (root)**, puis **Save** ;
    4. après une à deux minutes, les pages sont en ligne :
-      - assistance : `https://tentationnwaar.github.io/redalert-site/`
-      - confidentialité : `https://tentationnwaar.github.io/redalert-site/privacy.html`
-   5. colle l'adresse de confidentialité dans `privacyPolicyURL` (`RedAlert/Settings/LegalInfo.swift`) et dans App Store Connect ; l'adresse d'assistance va dans le champ « Support URL ».
+      - assistance : `https://tentationnwaar.github.io/railalert-site/`
+      - confidentialité : `https://tentationnwaar.github.io/railalert-site/privacy.html`
+   5. colle l'adresse de confidentialité dans `privacyPolicyURL` (`RailAlert/Settings/LegalInfo.swift`) et dans App Store Connect ; l'adresse d'assistance va dans le champ « Support URL ».
 7. **Le jour où le serveur push est en ligne** : remplir `serverHost` dans `LegalInfo.swift`, puis régénérer `Site/privacy.html` (la section « Aucun serveur » doit être remplacée).
 8. **TestFlight** : envoyer une version de test et l'installer sur ton iPhone. Pour l'envoyer : **Product → Archive** dans Xcode, puis **Distribute App → App Store Connect**.
 9. **Tester l'accessibilité** sur l'iPhone (voir section 8).
@@ -85,7 +85,7 @@ TOUJOURS À PORTÉE
 ACCESSIBLE
 VoiceOver, grande taille de texte, contraste renforcé et animations réduites sont pris en charge.
 
-RED ALERT+
+RAIL ALERT+
 La version gratuite surveille 2 trajets. Rail Alert+ débloque les trajets illimités, le suivi en direct, les alternatives et la ponctualité : CHF 3.– par mois (7 jours d'essai gratuit) ou un achat unique à vie.
 
 Données : opentransportdata.swiss (plateforme officielle des données ouvertes des transports publics suisses). Rail Alert n'est pas une application officielle des CFF ni d'une entreprise de transport.
@@ -118,7 +118,7 @@ IMMER GRIFFBEREIT
 BARRIEREFREI
 VoiceOver, grosse Schrift, erhöhter Kontrast und reduzierte Bewegung werden unterstützt.
 
-RED ALERT+
+RAIL ALERT+
 Die Gratisversion überwacht 2 Strecken. Rail Alert+ schaltet unbegrenzte Strecken, Live-Verfolgung, Alternativen und Pünktlichkeit frei: CHF 3.– pro Monat (7 Tage gratis) oder einmaliger Kauf auf Lebenszeit.
 
 Daten: opentransportdata.swiss (offizielle Open-Data-Plattform des Schweizer ÖV). Rail Alert ist keine offizielle App der SBB oder eines Transportunternehmens.
@@ -151,7 +151,7 @@ SEMPRE A PORTATA DI MANO
 ACCESSIBILE
 VoiceOver, testo grande, contrasto elevato e movimento ridotto sono supportati.
 
-RED ALERT+
+RAIL ALERT+
 La versione gratuita controlla 2 tragitti. Rail Alert+ sblocca tragitti illimitati, diretta, alternative e puntualità: CHF 3.– al mese (7 giorni gratis) o acquisto unico a vita.
 
 Dati: opentransportdata.swiss (piattaforma ufficiale dei dati aperti dei trasporti pubblici svizzeri). Rail Alert non è un'app ufficiale delle FFS né di un'impresa di trasporto.
@@ -184,7 +184,7 @@ ALWAYS AT HAND
 ACCESSIBLE
 VoiceOver, larger text, increased contrast and reduced motion are supported.
 
-RED ALERT+
+RAIL ALERT+
 The free version watches 2 trips. Rail Alert+ unlocks unlimited trips, live tracking, alternatives and punctuality: CHF 3 per month (7-day free trial) or a one-time lifetime purchase.
 
 Data: opentransportdata.swiss (official open data platform of Swiss public transport). Rail Alert is not an official app of SBB or any transport company.

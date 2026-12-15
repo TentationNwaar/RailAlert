@@ -4,7 +4,7 @@ import WidgetKit
 import UserNotifications
 
 @main
-struct RedAlertApp: App {
+struct RailAlertApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var trips = TripsModel()

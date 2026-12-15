@@ -28,6 +28,7 @@ export function upsertDevice(body) {
     id: String(t.id),
     fromId: String(t.fromId), fromName: String(t.fromName ?? ''),
     toId: String(t.toId), toName: String(t.toName ?? ''),
+    viaId: typeof t.viaId === 'string' && t.viaId ? t.viaId : null,
     usualHour: Number.isInteger(t.usualHour) ? t.usualHour : null,
     usualMinute: Number.isInteger(t.usualMinute) ? t.usualMinute : null,
     weekdays: Array.isArray(t.weekdays) ? t.weekdays.filter(Number.isInteger) : [],

@@ -1,0 +1,2 @@
+/* Texte de la demande d'accès à la position. */
+"NSLocationWhenInUseUsageDescription" = "Rail Alert uses your location once, to suggest nearby stations and stops when you enter a trip. It is never stored or tracked.";

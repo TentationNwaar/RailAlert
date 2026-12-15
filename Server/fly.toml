@@ -1,0 +1,34 @@
+# Hébergement du serveur Rail Alert sur Fly.io (lancé par mise-en-ligne.sh).
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  DATA_DIR = "/data"
+  APNS_TOPIC = "ch.maxweyermann.RedAlert"
+
+# Dossier conservé entre deux redémarrages (liste des appareils).
+[[mounts]]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Le serveur surveille les trajets chaque minute : il ne doit jamais s'endormir.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

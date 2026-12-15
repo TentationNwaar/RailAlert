@@ -37,7 +37,7 @@ Pour afficher les informations, l'application interroge directement :
 
 - **opentransportdata.swiss** (plateforme de données ouvertes des transports publics suisses) : perturbations, travaux et horaires en temps réel ;
 - **data.sbb.ch** (données ouvertes des CFF) : liste officielle des gares ;
-- **transport.opendata.ch** : recherche de gares ;
+- **transport.opendata.ch** : recherche de gares, et gares proches de ta position si tu touches « Utiliser ma position actuelle » (position envoyée une seule fois, arrondie à environ 10 m, jamais enregistrée par Rail Alert ni envoyée à notre serveur) ;
 - **Apple Push Notification service** : acheminement des notifications.
 
 Ces services reçoivent l'adresse IP de ton appareil et le contenu de la requête (par exemple les gares recherchées), comme pour toute connexion Internet. Rail Alert n'utilise aucun outil publicitaire ni de mesure d'audience, et ne fait aucun suivi (tracking).

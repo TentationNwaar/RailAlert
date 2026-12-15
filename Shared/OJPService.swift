@@ -23,12 +23,31 @@ struct OJPService {
 
     // MARK: Itinéraires
 
-    func connections(fromID: String, toID: String, at date: Date, count: Int) async throws -> [ConnectionInfo] {
+    /// `viaID` : gare par laquelle l'itinéraire doit passer (trajet habituel plus lent que le plus rapide).
+    func connections(fromID: String, toID: String, viaID: String? = nil, at date: Date, count: Int) async throws -> [ConnectionInfo] {
+        if let viaID {
+            do {
+                return try await connections(fromID: fromID, toID: toID, viaID: viaID, date: date, count: count, useVia: true)
+            } catch APIError.badStatus(let status) where (400..<500).contains(status) && status != 401 && status != 403 && status != 429 {
+                // Requête avec gare intermédiaire refusée : on cherche sans, et on garde ce qui passe par cette gare.
+                let plain = try await connections(fromID: fromID, toID: toID, viaID: nil, date: date, count: count, useVia: false)
+                guard let number = StationNumber.short(viaID) else { return plain }
+                return plain.filter { $0.stopIDs.contains { StationNumber.short($0) == number } }
+            }
+        }
+        return try await connections(fromID: fromID, toID: toID, viaID: nil, date: date, count: count, useVia: false)
+    }
+
+    private func connections(fromID: String, toID: String, viaID: String?, date: Date, count: Int, useVia: Bool) async throws -> [ConnectionInfo] {
+        let via = useVia ? viaID.map {
+            "<Via><ViaPoint><StopPlaceRef>\(Self.escape($0))</StopPlaceRef><Name><Text>-</Text></Name></ViaPoint></Via>"
+        } ?? "" : ""
         let body = """
         <OJPTripRequest>
           <siri:RequestTimestamp>\(Self.iso(Date()))</siri:RequestTimestamp>
           <Origin><PlaceRef><StopPlaceRef>\(Self.escape(fromID))</StopPlaceRef><Name><Text>-</Text></Name></PlaceRef><DepArrTime>\(Self.iso(date))</DepArrTime></Origin>
           <Destination><PlaceRef><StopPlaceRef>\(Self.escape(toID))</StopPlaceRef><Name><Text>-</Text></Name></PlaceRef></Destination>
+          \(via)
           <Params>
             <NumberOfResults>\(count)</NumberOfResults>
             <IncludeIntermediateStops>true</IncludeIntermediateStops>
@@ -75,7 +94,7 @@ struct OJPService {
             <siri:ServiceRequest>
               <siri:ServiceRequestContext><siri:Language>\(AppLanguage.current.rawValue)</siri:Language></siri:ServiceRequestContext>
               <siri:RequestTimestamp>\(Self.iso(Date()))</siri:RequestTimestamp>
-              <siri:RequestorRef>RedAlert_iOS</siri:RequestorRef>
+              <siri:RequestorRef>RailAlert_iOS</siri:RequestorRef>
               \(requestBody)
             </siri:ServiceRequest>
           </OJPRequest>
@@ -86,7 +105,7 @@ struct OJPService {
         request.timeoutInterval = 20
         request.setValue("application/xml", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("RedAlert-iOS/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("RailAlert-iOS/1.0", forHTTPHeaderField: "User-Agent")
         request.httpBody = Data(xml.utf8)
         let (data, response) = try await HTTPClient.session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
@@ -155,7 +174,8 @@ struct OJPService {
             occupancySecondClass: occupancy.second,
             plannedTrack: plannedTrack,
             messages: messages,
-            legs: legs
+            legs: legs,
+            startsWithWalk: trip.child("Leg").map { $0.child("TimedLeg") == nil && ($0.child("TransferLeg") != nil || $0.child("ContinuousLeg") != nil) }
         )
     }
 

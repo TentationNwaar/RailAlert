@@ -19,7 +19,7 @@ enum HTTPClient {
     /// Télécharge et décode du JSON.
     static func get<T: Decodable>(_ url: URL, as type: T.Type, headers: [String: String] = [:]) async throws -> T {
         var request = URLRequest(url: url)
-        request.setValue("RedAlert-iOS/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("RailAlert-iOS/1.0", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         for (name, value) in headers {
             request.setValue(value, forHTTPHeaderField: name)

@@ -23,6 +23,7 @@ struct TripsView: View {
             return
         }
         var back = Trip(from: trip.to, to: trip.from)
+        back.via = trip.via
         back.weekdays = trip.weekdays
         back.notificationsEnabled = trip.notificationsEnabled
         back.delayThreshold = trip.delayThreshold
@@ -269,10 +270,25 @@ struct TripCardView: View {
                     .foregroundStyle(risk.isMissed ? Theme.redText : Theme.yellow)
             }
 
-            // Ligne 4 : trains suivants
-            if let report, report.upcoming.count > 1 {
+            // Ligne 4 : trains précédents (avec une flèche), puis trains suivants
+            if let report, report.upcoming.count > 1 || !(report.previous ?? []).isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        ForEach(report.previous ?? []) { connection in
+                            if let onSelectConnection {
+                                Button { onSelectConnection(connection) } label: {
+                                    ConnectionChip(connection: connection, threshold: trip.delayThreshold, isEarlier: true)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(t("Affiche le trajet complet de ce départ"))
+                            } else {
+                                ConnectionChip(connection: connection, threshold: trip.delayThreshold, isEarlier: true)
+                            }
+                        }
+                        if !(report.previous ?? []).isEmpty && report.upcoming.count > 1 {
+                            Rectangle().fill(.white.opacity(0.2)).frame(width: 1, height: 18)
+                                .accessibilityHidden(true)
+                        }
                         ForEach(report.upcoming.dropFirst().prefix(4)) { connection in
                             if let onSelectConnection {
                                 // Page du trajet : toucher une pastille ouvre le détail de ce départ.
@@ -358,9 +374,9 @@ struct NetworkAlertRow: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(showDetails ? nil : 2)
                 if showDetails && !alert.details.isEmpty {
-                    Text(alert.details)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    ReadableDetailsView(text: alert.details, knownCause: alert.isConstruction,
+                                        font: .caption, textColor: .secondary)
+                        .padding(.top, 4)
                 }
             }
         }
@@ -383,10 +399,11 @@ struct StatusBadge: View {
     }
 }
 
-/// Petite pastille pour un train suivant.
+/// Petite pastille pour un train suivant (ou précédent, avec une flèche vers la gauche).
 struct ConnectionChip: View {
     let connection: ConnectionInfo
     let threshold: Int
+    var isEarlier = false
 
     private var color: Color {
         if connection.isCancelled { return Theme.red }
@@ -396,6 +413,9 @@ struct ConnectionChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            if isEarlier {
+                Image(systemName: "arrow.uturn.backward").font(.caption2).foregroundStyle(.secondary)
+            }
             Circle().fill(color).frame(width: 7, height: 7)
             Text(Formatting.time(connection.plannedDeparture))
                 .strikethrough(connection.isCancelled)
@@ -410,7 +430,8 @@ struct ConnectionChip: View {
         .padding(.vertical, 6)
         .background(.white.opacity(0.08), in: Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Formatting.time(connection.plannedDeparture)), \(Formatting.stateText(connection.state))")
+        .accessibilityLabel((isEarlier ? t("Départ plus tôt") + ", " : "")
+                            + "\(Formatting.time(connection.plannedDeparture)), \(Formatting.stateText(connection.state))")
     }
 }
 
