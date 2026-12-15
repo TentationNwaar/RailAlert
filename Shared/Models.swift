@@ -22,6 +22,10 @@ struct Trip: Codable, Hashable, Identifiable {
     var id: UUID = UUID()
     var from: Station
     var to: Station
+    /// Gare par laquelle le trajet habituel passe (facultatif).
+    /// Les horaires ne proposent que les itinéraires les plus rapides : un trajet plus lent mais habituel
+    /// (ex. bus puis R2 plutôt que bus puis IR) n'apparaît que si on impose cette gare.
+    var via: Station? = nil
 
     /// Heure de départ habituelle. `nil` = on surveille simplement le prochain train.
     var usualHour: Int?
@@ -189,6 +193,8 @@ struct ConnectionInfo: Codable, Hashable, Identifiable {
     var messages: [ServiceMessage]? = nil
     /// Toutes les étapes du trajet, correspondances comprises.
     var legs: [TripLeg]? = nil
+    /// L'itinéraire commence par une marche vers un autre arrêt (le premier véhicule ne part pas de la gare choisie).
+    var startsWithWalk: Bool? = nil
 
     /// Correspondances menacées : l'arrivée estimée laisse moins de temps que la marche prévue.
     var transferRisks: [TransferRisk] {
@@ -254,6 +260,9 @@ struct TripReport: Codable, Hashable {
     /// Trains suivants (alternatives).
     let upcoming: [ConnectionInfo]
     let fetchedAt: Date
+    /// Départs juste avant le train surveillé (pas encore partis), du plus ancien au plus récent.
+    /// Optionnel : les rapports enregistrés par une ancienne version n'ont pas ce champ.
+    var previous: [ConnectionInfo]? = nil
 
     var severity: Severity {
         guard let focus else { return .unknown }

@@ -190,7 +190,8 @@ enum TripMonitor {
             notified.append(message.id)
             let time = Formatting.time(focus.plannedDeparture)
             var body = t("Train de %@ : %@", time, message.summary)
-            if !message.details.isEmpty { body += "\n" + message.details }
+            let details = ReadableText.compact(message.details)
+            if !details.isEmpty { body += "\n" + details }
             await send(id: "message-\(trip.id.uuidString)-\(message.id)",
                        title: t("Info trafic : %@", trip.title), body: body,
                        trip: trip, urgent: !message.isPlanned)
@@ -216,8 +217,9 @@ enum TripMonitor {
             if Premium.isActive, alert.isInterruption, let alternative = report?.bestAlternative ?? report?.nextAlternative {
                 body += "\n" + t("Alternative : %@", Formatting.alternativeText(alternative))
             }
-            if !alert.details.isEmpty {
-                body += "\n" + alert.details
+            let details = ReadableText.compact(alert.details, knownCause: alert.isConstruction)
+            if !details.isEmpty {
+                body += "\n" + details
             }
             await send(id: "network-\(trip.id.uuidString)-\(alert.id)", title: title, body: body,
                        trip: trip, urgent: alert.isInterruption)

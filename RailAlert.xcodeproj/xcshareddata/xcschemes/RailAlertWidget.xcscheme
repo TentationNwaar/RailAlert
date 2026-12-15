@@ -17,8 +17,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A17A828D1D6BB2A53861BD06"
-               BuildableName = "RedAlertWidget.appex"
-               BlueprintName = "RedAlertWidget"
+               BuildableName = "RailAlertWidget.appex"
+               BlueprintName = "RailAlertWidget"
                ReferencedContainer = "container:RailAlert.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -31,8 +31,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "778130C49534A4D32801D13D"
-               BuildableName = "RedAlert.app"
-               BlueprintName = "RedAlert"
+               BuildableName = "RailAlert.app"
+               BlueprintName = "RailAlert"
                ReferencedContainer = "container:RailAlert.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -64,8 +64,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A17A828D1D6BB2A53861BD06"
-            BuildableName = "RedAlertWidget.appex"
-            BlueprintName = "RedAlertWidget"
+            BuildableName = "RailAlertWidget.appex"
+            BlueprintName = "RailAlertWidget"
             ReferencedContainer = "container:RailAlert.xcodeproj">
          </BuildableReference>
       </RemoteRunnable>
@@ -73,8 +73,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "778130C49534A4D32801D13D"
-            BuildableName = "RedAlert.app"
-            BlueprintName = "RedAlert"
+            BuildableName = "RailAlert.app"
+            BlueprintName = "RailAlert"
             ReferencedContainer = "container:RailAlert.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -96,7 +96,7 @@
          </EnvironmentVariable>
       </EnvironmentVariables>
       <StoreKitConfigurationFileReference
-         identifier = "../../RailAlert/RedAlert.storekit">
+         identifier = "../../RailAlert/RailAlert.storekit">
       </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
@@ -112,8 +112,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "778130C49534A4D32801D13D"
-            BuildableName = "RedAlert.app"
-            BlueprintName = "RedAlert"
+            BuildableName = "RailAlert.app"
+            BlueprintName = "RailAlert"
             ReferencedContainer = "container:RailAlert.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

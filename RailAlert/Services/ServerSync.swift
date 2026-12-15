@@ -106,6 +106,7 @@ private struct TripPayload: Encodable {
     let fromName: String
     let toId: String
     let toName: String
+    let viaId: String?
     let usualHour: Int?
     let usualMinute: Int?
     let weekdays: [Int]
@@ -118,6 +119,7 @@ private struct TripPayload: Encodable {
         fromName = trip.from.name
         toId = trip.to.id
         toName = trip.to.name
+        viaId = trip.via?.id
         usualHour = trip.usualHour
         usualMinute = trip.usualMinute
         weekdays = trip.weekdays.sorted()

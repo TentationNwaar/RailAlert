@@ -353,12 +353,10 @@ struct AlertDetailCard: View {
 
             if !details.isEmpty {
                 ScrollView {
-                    Text(details)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                    ReadableDetailsView(text: details, knownCause: alert.kind == .construction)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 160)
+                .frame(maxHeight: 220)
                 .fixedSize(horizontal: false, vertical: true)
             }
 

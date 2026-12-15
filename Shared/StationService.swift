@@ -32,6 +32,20 @@ actor StationService {
         return response.stations.compactMap(\.station)
     }
 
+    /// Gares et arrêts les plus proches d'une position, du plus proche au plus éloigné.
+    /// Position arrondie à 4 décimales (environ 10 m) avant l'envoi.
+    func nearby(latitude: Double, longitude: Double) async throws -> [NearbyStation] {
+        func rounded(_ value: Double) -> String { String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), value) }
+        // Attention : dans cette API, x = latitude et y = longitude.
+        guard let url = HTTPClient.url("https://transport.opendata.ch/v1/locations",
+                                       [("x", rounded(latitude)), ("y", rounded(longitude)), ("type", "station")])
+        else { throw APIError.invalidURL }
+        let response = try await HTTPClient.get(url, as: LocationsResponse.self)
+        return response.stations
+            .compactMap { location in location.station.map { NearbyStation(station: $0, distance: location.distance.map { Int($0.rounded()) }) } }
+            .sorted { ($0.distance ?? .max) < ($1.distance ?? .max) }
+    }
+
     /// Trouve les coordonnées d'une gare à partir de son nom (résultat mis en cache).
     func lookup(name: String) async -> Station? {
         let key = name.lowercased()
@@ -52,6 +66,13 @@ actor StationService {
     }
 }
 
+/// Une gare proche d'une position, avec sa distance en mètres.
+struct NearbyStation: Identifiable, Hashable {
+    let station: Station
+    let distance: Int?
+    var id: String { station.id }
+}
+
 // MARK: - Format de réponse de transport.opendata.ch
 
 private struct LocationsResponse: Decodable {
@@ -61,6 +82,8 @@ private struct LocationsResponse: Decodable {
         let id: String?
         let name: String?
         let coordinate: Coordinate?
+        /// En mètres, seulement quand la recherche part d'une position.
+        let distance: Double?
 
         /// Attention : dans cette API, x = latitude et y = longitude.
         var station: Station? {

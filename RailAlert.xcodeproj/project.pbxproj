@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		885367B167C6185CCFA90CC0 /* RedAlertWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A086AAC9FC565EE156CB4BC1 /* RedAlertWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		885367B167C6185CCFA90CC0 /* RailAlertWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A086AAC9FC565EE156CB4BC1 /* RailAlertWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -16,7 +16,7 @@
 			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = A17A828D1D6BB2A53861BD06;
-			remoteInfo = RedAlertWidget;
+			remoteInfo = RailAlertWidget;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -27,7 +27,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				885367B167C6185CCFA90CC0 /* RedAlertWidget.appex in Embed Foundation Extensions */,
+				885367B167C6185CCFA90CC0 /* RailAlertWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,12 +35,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		03D045AA2C1BB6F2E0561956 /* RedAlertWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RedAlertWidget-Info.plist"; sourceTree = "<group>"; };
-		4F208DF3B81F7D5C7706AAF9 /* RedAlertWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RedAlertWidget.entitlements; sourceTree = "<group>"; };
-		55F1636B0D60C5FC582592CC /* RedAlert.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RedAlert.entitlements; sourceTree = "<group>"; };
-		A086AAC9FC565EE156CB4BC1 /* RedAlertWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RedAlertWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		AE9CFA4A4EFC4B631F19B9D1 /* RedAlert.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RedAlert.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		C42794AE2EA40F5634D9EC35 /* RedAlert-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RedAlert-Info.plist"; sourceTree = "<group>"; };
+		03D045AA2C1BB6F2E0561956 /* RailAlertWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RailAlertWidget-Info.plist"; sourceTree = "<group>"; };
+		4F208DF3B81F7D5C7706AAF9 /* RailAlertWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RailAlertWidget.entitlements; sourceTree = "<group>"; };
+		55F1636B0D60C5FC582592CC /* RailAlert.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RailAlert.entitlements; sourceTree = "<group>"; };
+		A086AAC9FC565EE156CB4BC1 /* RailAlertWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RailAlertWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE9CFA4A4EFC4B631F19B9D1 /* RailAlert.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RailAlert.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C42794AE2EA40F5634D9EC35 /* RailAlert-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RailAlert-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -49,12 +49,12 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
-		B0E0396B5B7A7E19948EF0FB /* RedAlert */ = {
+		B0E0396B5B7A7E19948EF0FB /* RailAlert */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = RailAlert;
 			sourceTree = "<group>";
 		};
-		DCD5941818D8AFC45BA6A6B6 /* RedAlertWidget */ = {
+		DCD5941818D8AFC45BA6A6B6 /* RailAlertWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = RailAlertWidget;
 			sourceTree = "<group>";
@@ -82,8 +82,8 @@
 		1BADDC1D73C1A20F347483E1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AE9CFA4A4EFC4B631F19B9D1 /* RedAlert.app */,
-				A086AAC9FC565EE156CB4BC1 /* RedAlertWidget.appex */,
+				AE9CFA4A4EFC4B631F19B9D1 /* RailAlert.app */,
+				A086AAC9FC565EE156CB4BC1 /* RailAlertWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -91,10 +91,10 @@
 		7173545D75AC56744F55E81B /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				C42794AE2EA40F5634D9EC35 /* RedAlert-Info.plist */,
-				55F1636B0D60C5FC582592CC /* RedAlert.entitlements */,
-				03D045AA2C1BB6F2E0561956 /* RedAlertWidget-Info.plist */,
-				4F208DF3B81F7D5C7706AAF9 /* RedAlertWidget.entitlements */,
+				C42794AE2EA40F5634D9EC35 /* RailAlert-Info.plist */,
+				55F1636B0D60C5FC582592CC /* RailAlert.entitlements */,
+				03D045AA2C1BB6F2E0561956 /* RailAlertWidget-Info.plist */,
+				4F208DF3B81F7D5C7706AAF9 /* RailAlertWidget.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -102,9 +102,9 @@
 		8D3FC6DB5D0827F168A73277 = {
 			isa = PBXGroup;
 			children = (
-				B0E0396B5B7A7E19948EF0FB /* RedAlert */,
+				B0E0396B5B7A7E19948EF0FB /* RailAlert */,
 				54FC5346E331834C03F1E82B /* Shared */,
-				DCD5941818D8AFC45BA6A6B6 /* RedAlertWidget */,
+				DCD5941818D8AFC45BA6A6B6 /* RailAlertWidget */,
 				7173545D75AC56744F55E81B /* Config */,
 				1BADDC1D73C1A20F347483E1 /* Products */,
 			);
@@ -113,9 +113,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		778130C49534A4D32801D13D /* RedAlert */ = {
+		778130C49534A4D32801D13D /* RailAlert */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AC573CC2B6EF8ABF3A944EA0 /* Build configuration list for PBXNativeTarget "RedAlert" */;
+			buildConfigurationList = AC573CC2B6EF8ABF3A944EA0 /* Build configuration list for PBXNativeTarget "RailAlert" */;
 			buildPhases = (
 				A26B49697F3E690398527AAB /* Sources */,
 				F72F053D4455B87BA57FD8AA /* Frameworks */,
@@ -129,18 +129,18 @@
 			);
 			fileSystemSynchronizedGroups = (
 				54FC5346E331834C03F1E82B /* Shared */,
-				B0E0396B5B7A7E19948EF0FB /* RedAlert */,
+				B0E0396B5B7A7E19948EF0FB /* RailAlert */,
 			);
-			name = RedAlert;
+			name = RailAlert;
 			packageProductDependencies = (
 			);
-			productName = RedAlert;
-			productReference = AE9CFA4A4EFC4B631F19B9D1 /* RedAlert.app */;
+			productName = RailAlert;
+			productReference = AE9CFA4A4EFC4B631F19B9D1 /* RailAlert.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A17A828D1D6BB2A53861BD06 /* RedAlertWidget */ = {
+		A17A828D1D6BB2A53861BD06 /* RailAlertWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 362F4E0D71B40FB9C426D099 /* Build configuration list for PBXNativeTarget "RedAlertWidget" */;
+			buildConfigurationList = 362F4E0D71B40FB9C426D099 /* Build configuration list for PBXNativeTarget "RailAlertWidget" */;
 			buildPhases = (
 				0CE75846211D17A5F3DF2BC4 /* Sources */,
 				8501E358E9C7181FB31C0841 /* Frameworks */,
@@ -152,13 +152,13 @@
 			);
 			fileSystemSynchronizedGroups = (
 				54FC5346E331834C03F1E82B /* Shared */,
-				DCD5941818D8AFC45BA6A6B6 /* RedAlertWidget */,
+				DCD5941818D8AFC45BA6A6B6 /* RailAlertWidget */,
 			);
-			name = RedAlertWidget;
+			name = RailAlertWidget;
 			packageProductDependencies = (
 			);
-			productName = RedAlertWidget;
-			productReference = A086AAC9FC565EE156CB4BC1 /* RedAlertWidget.appex */;
+			productName = RailAlertWidget;
+			productReference = A086AAC9FC565EE156CB4BC1 /* RailAlertWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -179,7 +179,7 @@
 					};
 				};
 			};
-			buildConfigurationList = FB0A9E0824BEDFF6DE8AA308 /* Build configuration list for PBXProject "RedAlert" */;
+			buildConfigurationList = FB0A9E0824BEDFF6DE8AA308 /* Build configuration list for PBXProject "RailAlert" */;
 			developmentRegion = fr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -196,8 +196,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				778130C49534A4D32801D13D /* RedAlert */,
-				A17A828D1D6BB2A53861BD06 /* RedAlertWidget */,
+				778130C49534A4D32801D13D /* RailAlert */,
+				A17A828D1D6BB2A53861BD06 /* RailAlertWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -239,7 +239,7 @@
 /* Begin PBXTargetDependency section */
 		2254342BECCEAFBD04538E0A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A17A828D1D6BB2A53861BD06 /* RedAlertWidget */;
+			target = A17A828D1D6BB2A53861BD06 /* RailAlertWidget */;
 			targetProxy = 431387EB7262E1CFC79B125E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -250,12 +250,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Config/RedAlert.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/RailAlert.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/RedAlert-Info.plist";
+				INFOPLIST_FILE = "Config/RailAlert-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Rail Alert";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -267,7 +267,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.maxweyermann.RedAlert;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -278,11 +278,11 @@
 		A83CA7987AA100FFC1D6D99D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Config/RedAlertWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/RailAlertWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/RedAlertWidget-Info.plist";
+				INFOPLIST_FILE = "Config/RailAlertWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Rail Alert";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -290,7 +290,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.maxweyermann.RedAlert.Widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -359,12 +359,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Config/RedAlert.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/RailAlert.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/RedAlert-Info.plist";
+				INFOPLIST_FILE = "Config/RailAlert-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Rail Alert";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -376,7 +376,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.maxweyermann.RedAlert;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -387,11 +387,11 @@
 		D1EBC7E5B1C791EAFAB37038 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Config/RedAlertWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/RailAlertWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/RedAlertWidget-Info.plist";
+				INFOPLIST_FILE = "Config/RailAlertWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Rail Alert";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -399,7 +399,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.maxweyermann.RedAlert.Widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -460,7 +460,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		362F4E0D71B40FB9C426D099 /* Build configuration list for PBXNativeTarget "RedAlertWidget" */ = {
+		362F4E0D71B40FB9C426D099 /* Build configuration list for PBXNativeTarget "RailAlertWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A83CA7987AA100FFC1D6D99D /* Debug */,
@@ -469,7 +469,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AC573CC2B6EF8ABF3A944EA0 /* Build configuration list for PBXNativeTarget "RedAlert" */ = {
+		AC573CC2B6EF8ABF3A944EA0 /* Build configuration list for PBXNativeTarget "RailAlert" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				117062F5A4727F792CADF180 /* Debug */,
@@ -478,7 +478,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FB0A9E0824BEDFF6DE8AA308 /* Build configuration list for PBXProject "RedAlert" */ = {
+		FB0A9E0824BEDFF6DE8AA308 /* Build configuration list for PBXProject "RailAlert" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B050ABA4C4DA957A74CC61E5 /* Debug */,

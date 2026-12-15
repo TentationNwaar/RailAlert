@@ -11,6 +11,7 @@ struct TripEditorView: View {
 
     @State private var from: Station?
     @State private var to: Station?
+    @State private var via: Station?
     @State private var hasUsualTime: Bool
     @State private var time: Date
     @State private var weekdays: Set<Int>
@@ -24,6 +25,7 @@ struct TripEditorView: View {
         self.customTitle = title
         _from = State(initialValue: trip?.from)
         _to = State(initialValue: trip?.to)
+        _via = State(initialValue: trip?.via)
         _hasUsualTime = State(initialValue: trip?.hasUsualTime ?? true)
         let hour = trip?.usualHour ?? 7
         let minute = trip?.usualMinute ?? 30
@@ -37,7 +39,7 @@ struct TripEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(t("Trajet")) {
+                Section {
                     NavigationLink {
                         StationSearchView(title: t("Gare de départ")) { from = $0 }
                     } label: {
@@ -48,6 +50,17 @@ struct TripEditorView: View {
                     } label: {
                         StationRow(label: t("Arrivée"), station: to, icon: "mappin.circle.fill")
                     }
+                    NavigationLink {
+                        StationSearchView(title: t("Passer par")) { via = $0 }
+                    } label: {
+                        StationRow(label: t("Passer par"), station: via, icon: "arrow.triangle.turn.up.right.circle",
+                                   placeholder: t("Facultatif"))
+                    }
+                    if via != nil {
+                        Button(role: .destructive) { via = nil } label: {
+                            Label(t("Retirer la gare intermédiaire"), systemImage: "xmark.circle")
+                        }
+                    }
                     if from != nil || to != nil {
                         Button {
                             let previousFrom = from
@@ -57,6 +70,10 @@ struct TripEditorView: View {
                             Label(t("Inverser le sens"), systemImage: "arrow.up.arrow.down")
                         }
                     }
+                } header: {
+                    Text(t("Trajet"))
+                } footer: {
+                    Text(t("« Passer par » sert quand ton trajet habituel n'est pas le plus rapide : Rail Alert cherche alors le trajet qui passe par cette gare (par exemple Prilly-Malley)."))
                 }
 
                 Section {
@@ -102,6 +119,7 @@ struct TripEditorView: View {
         var trip = original ?? Trip(from: from, to: to)
         trip.from = from
         trip.to = to
+        trip.via = (via == from || via == to) ? nil : via
         trip.usualHour = hasUsualTime ? components.hour : nil
         trip.usualMinute = hasUsualTime ? components.minute : nil
         trip.weekdays = weekdays
@@ -118,13 +136,14 @@ private struct StationRow: View {
     let label: String
     let station: Station?
     let icon: String
+    var placeholder: String = t("Choisir")
 
     var body: some View {
         HStack {
             Image(systemName: icon).foregroundStyle(Theme.accent)
             Text(label).foregroundStyle(.secondary)
             Spacer()
-            Text(station?.name ?? t("Choisir"))
+            Text(station?.name ?? placeholder)
                 .foregroundStyle(station == nil ? Color.secondary : Color.primary)
         }
     }
@@ -188,18 +207,68 @@ struct StationSearchView: View {
     @State private var results: [Station] = []
     @State private var isSearching = false
     @State private var errorText: String?
+    @State private var locationDenied = false
+    @State private var recents = RecentStations.load()
+    @State private var nearby: [NearbyStation] = []
+    @State private var isLocating = false
+    @State private var locator = LocationProvider()
+
+    private var queryIsEmpty: Bool { query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         List {
             if let errorText {
-                Text(errorText).foregroundStyle(Theme.redText).font(.footnote)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(errorText).foregroundStyle(Theme.redText).font(.footnote)
+                    if locationDenied {
+                        Button(t("Ouvrir les réglages de l'iPhone")) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                        }
+                        .font(.footnote.weight(.semibold))
+                    }
+                }
             }
-            // Champ vide : on propose les dernières gares choisies (moins de frappe).
-            if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                let recents = RecentStations.load()
+            if queryIsEmpty {
+                // Position actuelle : propose les gares et arrêts autour de soi.
+                Section {
+                    Button { Task { await locate() } } label: {
+                        HStack {
+                            Image(systemName: "location.fill").foregroundStyle(Theme.accent).accessibilityHidden(true)
+                            Text(t("Utiliser ma position actuelle"))
+                            Spacer()
+                            if isLocating { ProgressView() }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLocating)
+                }
+                if !nearby.isEmpty {
+                    Section(t("Gares à proximité")) {
+                        ForEach(nearby) { item in
+                            row(item.station, icon: "location.circle", detail: item.distance.map(Self.distanceText))
+                        }
+                    }
+                }
+                // Champ vide : on propose les dernières gares choisies (moins de frappe).
                 if !recents.isEmpty {
-                    Section(t("Gares récentes")) {
-                        ForEach(recents) { station in row(station, icon: "clock.arrow.circlepath") }
+                    Section {
+                        ForEach(recents) { station in
+                            row(station, icon: "clock.arrow.circlepath")
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) { removeRecent(station) } label: {
+                                        Label(t("Supprimer"), systemImage: "trash")
+                                    }
+                                }
+                        }
+                    } header: {
+                        HStack {
+                            Text(t("Gares récentes"))
+                            Spacer()
+                            Button(t("Tout effacer")) { clearRecents() }
+                                .font(.footnote)
+                                .textCase(nil)
+                        }
                     }
                 }
             }
@@ -234,7 +303,43 @@ struct StationSearchView: View {
 }
 
 private extension StationSearchView {
-    func row(_ station: Station, icon: String) -> some View {
+    static func distanceText(_ meters: Int) -> String {
+        meters < 1000 ? "\(meters) m" : String(format: "%.1f km", Double(meters) / 1000)
+    }
+
+    func removeRecent(_ station: Station) {
+        RecentStations.remove(station)
+        recents = RecentStations.load()
+    }
+
+    func clearRecents() {
+        RecentStations.clear()
+        recents = []
+    }
+
+    /// Cherche les gares autour de la position actuelle.
+    func locate() async {
+        isLocating = true
+        locationDenied = false
+        errorText = nil
+        defer { isLocating = false }
+        do {
+            let location = try await locator.currentLocation()
+            let found = try await StationService.shared.nearby(latitude: location.coordinate.latitude,
+                                                               longitude: location.coordinate.longitude)
+            nearby = Array(found.prefix(10))
+            if nearby.isEmpty { errorText = t("Aucune gare trouvée à proximité.") }
+        } catch LocationError.denied {
+            locationDenied = true
+            errorText = t("Position refusée. Autorise-la dans les réglages de l'iPhone pour trouver les gares proches.")
+        } catch LocationError.unavailable {
+            errorText = t("Position introuvable pour le moment. Réessaie dans un instant.")
+        } catch {
+            errorText = t("Recherche impossible : %@", error.localizedDescription)
+        }
+    }
+
+    func row(_ station: Station, icon: String, detail: String? = nil) -> some View {
         Button {
             RecentStations.add(station)
             onSelect(station)
@@ -244,6 +349,7 @@ private extension StationSearchView {
                 Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true)
                 Text(station.name)
                 Spacer()
+                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
             }
             .contentShape(Rectangle())
         }
@@ -262,11 +368,23 @@ enum RecentStations {
         return stations
     }
 
+    static func remove(_ station: Station) {
+        save(load().filter { $0.id != station.id })
+    }
+
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+
+    private static func save(_ stations: [Station]) {
+        if let data = try? JSONEncoder().encode(stations) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+
     static func add(_ station: Station) {
         var stations = load().filter { $0.id != station.id }
         stations.insert(station, at: 0)
-        if let data = try? JSONEncoder().encode(Array(stations.prefix(6))) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
+        save(Array(stations.prefix(6)))
     }
 }

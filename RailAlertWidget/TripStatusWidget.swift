@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - Point d'entrée du widget
 
 @main
-struct RedAlertWidgetBundle: WidgetBundle {
+struct RailAlertWidgetBundle: WidgetBundle {
     var body: some Widget {
         TripStatusWidget()
         TripLiveActivity()

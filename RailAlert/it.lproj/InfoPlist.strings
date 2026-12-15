@@ -1,0 +1,2 @@
+/* Texte de la demande d'accès à la position. */
+"NSLocationWhenInUseUsageDescription" = "Rail Alert usa la tua posizione una sola volta, per proporti le stazioni e le fermate vicine quando inserisci un tragitto. Non viene mai salvata né tracciata.";

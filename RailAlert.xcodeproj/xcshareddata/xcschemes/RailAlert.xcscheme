@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "778130C49534A4D32801D13D"
-               BuildableName = "RedAlert.app"
-               BlueprintName = "RedAlert"
+               BuildableName = "RailAlert.app"
+               BlueprintName = "RailAlert"
                ReferencedContainer = "container:RailAlert.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -32,8 +32,8 @@
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      selectedDebuggerIdentifier = ""
+      selectedLauncherIdentifier = "Xcode.IDEFoundation.Launcher.PosixSpawn"
       launchStyle = "0"
       useCustomWorkingDirectory = "NO"
       ignoresPersistentStateOnLaunch = "NO"
@@ -46,13 +46,13 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "778130C49534A4D32801D13D"
-            BuildableName = "RedAlert.app"
-            BlueprintName = "RedAlert"
+            BuildableName = "RailAlert.app"
+            BlueprintName = "RailAlert"
             ReferencedContainer = "container:RailAlert.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <StoreKitConfigurationFileReference
-         identifier = "../../RailAlert/RedAlert.storekit">
+         identifier = "../../RailAlert/RailAlert.storekit">
       </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
@@ -66,8 +66,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "778130C49534A4D32801D13D"
-            BuildableName = "RedAlert.app"
-            BlueprintName = "RedAlert"
+            BuildableName = "RailAlert.app"
+            BlueprintName = "RailAlert"
             ReferencedContainer = "container:RailAlert.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

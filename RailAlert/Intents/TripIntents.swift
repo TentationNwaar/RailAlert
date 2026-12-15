@@ -88,7 +88,7 @@ struct CheckTripIntent: AppIntent {
 
 /// Phrases reconnues par Siri (traduites dans AppShortcuts.xcstrings).
 /// Chaque phrase doit contenir le nom de l'app.
-struct RedAlertShortcuts: AppShortcutsProvider {
+struct RailAlertShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: CheckTripIntent(),

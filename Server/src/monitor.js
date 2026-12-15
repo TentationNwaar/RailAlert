@@ -4,14 +4,50 @@ import { allDevices, removeDevice, markChanged } from './store.js';
 import { tripReport, bestAlternative, transferRisks } from './ojp.js';
 import { fetchRailAlerts } from './alerts.js';
 import { matchTrip } from './matcher.js';
-import { isInMonitoringWindow, nextOccurrence, hhmm, dayTime } from './time.js';
+import { isInMonitoringWindow, refreshMinutes, nextOccurrence, hhmm, dayTime } from './time.js';
 import { t, alertLabel } from './i18n.js';
 import { send, swiftDate } from './apns.js';
 
 let alerts = [];
 let alertsFetchedAt = 0;
-const reports = new Map(); // "deviceToken|tripId" -> { report, fetchedAt }
+const reports = new Map(); // trajet (gares, heure, jours, langue) -> { report, fetchedAt }
 export const status = { lastTick: null, alerts: 0, lastError: null };
+
+/** Un peu sous le quota gratuit de 50 demandes d'horaires par minute. */
+const MAX_REQUESTS_PER_TICK = 45;
+
+/** Deux appareils avec le même trajet partagent la même réponse. */
+const routeKey = (device, trip) =>
+  [trip.fromId, trip.toId, trip.viaId ?? '', trip.usualHour, trip.usualMinute, trip.weekdays.join(''), device.language].join('|');
+
+/** Met à jour les horaires qui en ont besoin, les départs les plus proches en premier. */
+async function refreshReports(devices, now) {
+  const due = new Map();
+  for (const device of devices) {
+    for (const trip of device.trips) {
+      const key = routeKey(device, trip);
+      if (due.has(key)) continue;
+      const cached = reports.get(key);
+      const interval = refreshMinutes(trip, now);
+      // 5 s de marge : la boucle ne tourne jamais exactement toutes les 60 s.
+      const age = cached ? now - cached.fetchedAt + 5000 : Number.MAX_SAFE_INTEGER;
+      const arrived = cached?.report.focus && cached.report.focus.plannedArrival < now;
+      if (age >= interval * 60000 || (arrived && age >= 5 * 60000)) due.set(key, { trip, language: device.language, interval, age });
+    }
+  }
+  const queue = [...due].sort(([, a], [, b]) => a.interval - b.interval || b.age - a.age);
+  if (queue.length > MAX_REQUESTS_PER_TICK) {
+    console.warn(`Quota horaires : ${queue.length - MAX_REQUESTS_PER_TICK} trajets reportés à la minute suivante.`);
+  }
+  for (const [key, { trip, language }] of queue.slice(0, MAX_REQUESTS_PER_TICK)) {
+    try {
+      reports.set(key, { report: await tripReport(trip, now, nextOccurrence, language), fetchedAt: now });
+    } catch (error) {
+      status.lastError = `OJP : ${error.message}`;
+      console.warn(status.lastError);
+    }
+  }
+}
 
 const alternativeText = (language, c) =>
   `${hhmm(c.expectedDeparture)}${c.line ? ` ${c.line}` : ''} · ${t(language, 'arrival', hhmm(c.expectedArrival))}${c.track ? ` · ${t(language, 'track', c.track)}` : ''}`;
@@ -202,23 +238,11 @@ export async function tick(now = new Date()) {
   }
 
   // 2. Trajets de chaque appareil.
+  await refreshReports(allDevices(), now);
   for (const device of allDevices()) {
     for (const trip of device.trips) {
-      const key = `${device.deviceToken}|${trip.id}`;
-      const cached = reports.get(key);
       const inWindow = isInMonitoringWindow(trip, now);
-      const stale = !cached
-        || (cached.report.focus && cached.report.focus.plannedArrival < now)
-        || now - cached.fetchedAt > 60 * 60000;
-      if (inWindow || stale) {
-        try {
-          reports.set(key, { report: await tripReport(trip, now, nextOccurrence, device.language), fetchedAt: now });
-        } catch (error) {
-          status.lastError = `OJP : ${error.message}`;
-          console.warn(status.lastError);
-        }
-      }
-      const report = reports.get(key)?.report;
+      const report = reports.get(routeKey(device, trip))?.report;
       if (!report) continue;
       device.notified[trip.id] ??= {};
       const notified = device.notified[trip.id];
@@ -244,8 +268,12 @@ export async function tick(now = new Date()) {
 }
 
 export function start() {
+  let running = false;
   const run = async () => {
+    if (running) return; // la vérification précédente n'est pas finie
+    running = true;
     try { await tick(); } catch (error) { status.lastError = error.message; console.error(error); }
+    finally { running = false; }
   };
   run();
   setInterval(run, config.tickSeconds * 1000);

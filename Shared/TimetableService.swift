@@ -8,9 +8,9 @@ struct TimetableService {
     static let shared = TimetableService()
 
     /// Liste des correspondances entre deux gares à partir d'une date.
-    func connections(from: Station, to: Station, at date: Date, count: Int = 5) async throws -> [ConnectionInfo] {
+    func connections(from: Station, to: Station, via: Station? = nil, at date: Date, count: Int = 5) async throws -> [ConnectionInfo] {
         guard OJPService.shared.isAvailable else { throw APIError.missingKey }
-        return try await OJPService.shared.connections(fromID: from.id, toID: to.id, at: date, count: count)
+        return try await OJPService.shared.connections(fromID: from.id, toID: to.id, viaID: via?.id, at: date, count: count)
     }
 }
 

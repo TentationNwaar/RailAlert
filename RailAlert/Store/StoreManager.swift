@@ -5,7 +5,7 @@ import WidgetKit
 /// Achats intégrés avec StoreKit 2 (le système d'achat d'Apple).
 ///
 /// Deux produits, à créer avec exactement ces identifiants dans App Store Connect
-/// (et déjà présents dans RedAlert.storekit pour tester dans Xcode sans compte payant) :
+/// (et déjà présents dans RailAlert.storekit pour tester dans Xcode sans compte payant) :
 /// - `ch.maxweyermann.RedAlert.plus.subscription.monthly` : abonnement mensuel (CHF 3.– par mois) ;
 /// - `ch.maxweyermann.RedAlert.plus.lifetime` : achat unique « à vie » (CHF 25.–).
 /// Les prix affichés viennent de l'App Store : ils ne sont pas écrits dans le code.
