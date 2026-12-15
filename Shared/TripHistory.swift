@@ -9,6 +9,22 @@ struct TripObservation: Codable, Hashable {
     let observedAt: Date
 }
 
+/// Ponctualité d'un jour de la semaine (ex. tous les mardis de la période).
+struct WeekdayStats: Identifiable, Hashable {
+    /// Convention `Calendar` : 1 = dimanche, 2 = lundi, ..., 7 = samedi.
+    let weekday: Int
+    let observed: Int
+    let onTime: Int
+
+    var id: Int { weekday }
+
+    /// En dessous de ce nombre d'observations, un pourcentage serait trompeur : on ne l'affiche pas.
+    static let minimumObservations = 3
+
+    var hasEnoughData: Bool { observed >= Self.minimumObservations }
+    var onTimeRate: Double? { hasEnoughData ? Double(onTime) / Double(observed) : nil }
+}
+
 /// Statistiques de ponctualité d'un trajet sur une période.
 struct PunctualityStats {
     let days: Int
@@ -18,8 +34,24 @@ struct PunctualityStats {
     let cancelled: Int
     /// Retard moyen des trains en retard (minutes).
     let averageDelay: Double?
+    /// Résultat par jour de la semaine (seulement les jours observés).
+    var byWeekday: [WeekdayStats] = []
 
     var onTimeRate: Double { observed == 0 ? 0 : Double(onTime) / Double(observed) }
+
+    /// Retards et suppressions.
+    var problems: Int { delayed + cancelled }
+
+    /// Jour le plus risqué : seulement s'il y a au moins 2 jours avec assez de données
+    /// et que ce jour est nettement moins ponctuel que la moyenne (15 points de moins).
+    var riskiestDay: WeekdayStats? {
+        let rated = byWeekday.filter(\.hasEnoughData)
+        guard rated.count >= 2,
+              let worst = rated.min(by: { ($0.onTimeRate ?? 1) < ($1.onTimeRate ?? 1) }),
+              let rate = worst.onTimeRate, rate <= onTimeRate - 0.15
+        else { return nil }
+        return worst
+    }
 }
 
 /// Historique de ponctualité, gardé 60 jours dans l'App Group.
@@ -80,13 +112,21 @@ final class TripHistoryStore {
         let delayed = list.filter { !$0.cancelled && ($0.delayMinutes ?? 0) >= trip.delayThreshold }
         let onTime = list.count - cancelled.count - delayed.count
         let delays = delayed.compactMap(\.delayMinutes)
+        let calendar = AppConfig.swissCalendar
+        let byWeekday = Dictionary(grouping: list) { calendar.component(.weekday, from: $0.plannedDeparture) }
+            .map { weekday, items in
+                let late = items.filter { $0.cancelled || ($0.delayMinutes ?? 0) >= trip.delayThreshold }.count
+                return WeekdayStats(weekday: weekday, observed: items.count, onTime: items.count - late)
+            }
+            .sorted { $0.weekday < $1.weekday }
         return PunctualityStats(
             days: days,
             observed: list.count,
             onTime: onTime,
             delayed: delayed.count,
             cancelled: cancelled.count,
-            averageDelay: delays.isEmpty ? nil : Double(delays.reduce(0, +)) / Double(delays.count)
+            averageDelay: delays.isEmpty ? nil : Double(delays.reduce(0, +)) / Double(delays.count),
+            byWeekday: byWeekday
         )
     }
 }
